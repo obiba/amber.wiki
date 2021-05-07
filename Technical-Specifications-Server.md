@@ -34,22 +34,79 @@ The implementation will use the [Node.js](https://nodejs.org/) stack (for scalab
 
 ### Domain
 
-The domain is similar to the one of Mica:
+The domain is similar to the one of Maelstrom's as implemented in Mica:
 
 * Participant: can be walk-in or seeded or self-registered
 * Consent: ignored for now
 * Study: research objectives
-* Population: partition of the Participants
-* Data Collection Event: data collection flow that applies to a Population
+  * Population: partition of the Participants
+    * Data Collection Event: data collection flow that applies to a Population
 * Dataset: data captured using a Form during a Data Collection Event
 * Form: data capture
 * Interview: a set of interdependent and ordered Forms
+* User: with roles admin (all permissions), manager (CRUD studies), interviewer (collect data), participant (own data access)
 
 ![Amber data model](images/amber-data-model.png)
 
+For the phase 1 of development the data model will be limited to:
+
+* Study
+  * Population: walk-in participants only, no Participant registration is required
+    * Data Collection Event
+* Dataset
+* Form
+* User: with roles admin (all permissions), manager (CRUD studies), interviewer (collect data)
+
+![Amber data model - phase 1](images/amber-data-model-1.png)
+
+### Technical Features
+
+#### Authentication and Authorization
+
+In Feathers, multiple authentication strategies can be defined:
+
+* local
+* oauth
+
+#### Internationalization
+
+Error messages can be internationalized, using [i18next](https://www.i18next.com/). Supported languages and i18n files need to be configurable.
+
+#### Mailer
+
+Some emails will need to be sent, for user management mainly (reset password etc.). Use [nodemailer](https://nodemailer.com/) with a template engine (email templates needs to be configurable).
+
 ### Web Services
 
-### UI Mockups
+The web services operations:
+
+* CRUD operations on the data model
+* data exports
+* user management
+
+#### CRUD Services
+
+The CRUD services are inteded to be used by the Amber-Admin front end.
+
+| Path        | Description         |
+| ----------- | ------------------- |
+| `/users`    | Users management    |
+| `/studies`  | Studies management  |
+| `/forms`    | Forms management    |
+| `/datasets` | Datasets management |
+
+* Study: required field: `name`
+  * creation: for phase 1, the default population will have an `undefined` participants selection rule, for walk-in participants.
+  * deletion: remove associated documents (forms, permissions etc.). Datasets are not deleted (unless explicitly).
+* Form: required field: `name`
+  * creation: `enabled` is `false`
+  * deletion: Datasets are not deleted (unless explicitly).
+* Dataset: required field: `formId`, `studyId`, `populationId` and `dceId`
+
+General note: the `owner` of an entity (study, form) will be user at creation time.
+
+#### Data Collection Services
+
 
 ## Test/Demo Plan
 
