@@ -32,6 +32,12 @@ Backend components: database, server application, file store etc.
 
 The implementation will use the [Node.js](https://nodejs.org/) stack (for scalability and modularity), more specifically the [Feathers](https://feathersjs.com/) one, for rapid development of realtime services API, with built-in authentication support. The [Feathers ecosystem](https://github.com/feathersjs/awesome-feathersjs) will be a source of useful extensions and inspirations.
 
+![Amber platform](images/amber-platform.png)
+
+The API server will be designed as promoted by Feathersjs (see [Design patterns for modern web APIs](https://blog.feathersjs.com/design-patterns-for-modern-web-apis-1f046635215)), with a services oriented multi-layer architecture.
+
+![Amber layers](images/amber-layers.png)
+
 ### Domain
 
 The domain is similar to the one of Maelstrom's as implemented in Mica:
@@ -41,7 +47,7 @@ The domain is similar to the one of Maelstrom's as implemented in Mica:
 * Study: research objectives
   * Population: partition of the Participants
     * Data Collection Event: data collection flow that applies to a Population
-* Dataset: data captured using a Form during a Data Collection Event
+* Dataset: data captured (list of records) using a Form during a Data Collection Event
 * Form: data capture
 * Interview: a set of interdependent and ordered Forms
 * User: with roles admin (all permissions), manager (CRUD studies), interviewer (collect data), participant (own data access)
@@ -94,6 +100,7 @@ The CRUD services are inteded to be used by the Amber-Admin front end.
 | `/studies`  | Studies management  |
 | `/forms`    | Forms management    |
 | `/datasets` | Datasets management |
+| `/files`    | File store for attachments |
 
 * Study: required field: `name`
   * creation: for phase 1, the default population will have an `undefined` participants selection rule, for walk-in participants.
@@ -101,11 +108,21 @@ The CRUD services are inteded to be used by the Amber-Admin front end.
 * Form: required field: `name`
   * creation: `enabled` is `false`
   * deletion: Datasets are not deleted (unless explicitly).
+  * update:
+    * status: draft (being developped, available for testing by advanced users), published (available for data collection), pause (), archived ()
+    * versioning?
 * Dataset: required field: `formId`, `studyId`, `populationId` and `dceId`
 
 General note: the `owner` of an entity (study, form) will be user at creation time.
 
 #### Data Collection Services
+
+| Path                          | Description         |
+| ----------------------------- | ------------------- |
+| `/dataset/:datasetId/records` | Dataset records management |
+| `/dataset/:datasetId/variables` | Dataset data dictionary management (driven by associated Form) |
+| `/dataset/:datasetId/_export?format=:format` | Dataset export |
+
 
 
 ## Test/Demo Plan
