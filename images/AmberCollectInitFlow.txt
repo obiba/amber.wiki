@@ -1,0 +1,13 @@
+title Amber Collect Initialization Flow
+
+
+Collect->Server: Authentication
+
+Collect->+Server: Get active Studies with Forms
+note right of Server: Check permissions
+Server-->-Collect:
+
+Collect->Collect: Load ongoing and \nnot submited Case Reports
+
+
+note right of Collect: Continue with \nData capture...

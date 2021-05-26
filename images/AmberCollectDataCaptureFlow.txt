@@ -1,0 +1,15 @@
+title Amber Collect Data Capture Flow
+
+note right of Collect: Initialization...
+
+note left of Collect: * Select a Form\n* Create a new Case Report\n* Start data capture
+Collect->Collect: Record data (+pause)
+
+note left of Collect: * Select an ongoing Case Report\n* Continue data capture
+Collect->Collect: Record data (continued)
+
+note left of Collect: * Validated \n* Saved (locally)
+
+Collect->+Server: Submit completed \nCase Report
+note right of Server: * Create Participant if not exist\n* Save Case Report
+Server-->-Collect:

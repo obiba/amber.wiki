@@ -4,9 +4,9 @@ The Amber's server application exposes a web services API only. This application
 
 The data model includes:
 * users
-* particpants/patients
+* participants/patients
 * projects/studies
-* questionnaires
+* questionnaire forms
 * interviews
 * ...
 
@@ -16,7 +16,23 @@ The architecture of Amber aims at being scalable, thus the separation of the web
 
 ## User Stories
 
-*Describe simply who is doing what and how to obtain the result.*
+Amber is an electronic data collection system. The data collection use cases are that will be supported are:
+
+1. Assisted case report, when an interviewer reports observations, possibly by asking questions to the Participant,
+2. Self-report, when the Participant reports own observations.
+
+Reporting observation is done by filling a form. This form should:
+
+* Capture a wide variety of data types,
+* Be user friendly and efficient,
+* Support question conditions and data validations,
+* Can be paused and reinstated,
+* Can be designed without programming skills.
+
+The context of the form will be minimally described: purpose of the study, population profile, data collection time frame. A graphical form builder will be used to design the forms.
+
+All operations must be auditable, i.e. authentication and authorization applies.
+
 
 | #   | Who           | What          | How           | Result        |
 | --- | ------------- | ------------- | ------------- | ------------- |
@@ -47,9 +63,10 @@ The domain is similar to the one of Maelstrom's as implemented in Mica:
 * Study: research objectives
   * Population: partition of the Participants
     * Data Collection Event: data collection flow that applies to a Population
-* Dataset: data captured (list of records) using a Form during a Data Collection Event
-* Form: data capture
-* Interview: a set of interdependent and ordered Forms
+* CaseReport: participant data captured using a Form during a Data Collection Event. If the User is the Participant, it is a self-report. Preliminary is to identify the Participant with an ID.
+* Form: questionnaire form for data capture. Data collected are stored within a CaseReport.
+* Dataset: data captured (list of CaseRecords) using a Form during a Data Collection Event. Dataset instances are extracted from the CaseReport and can be exported in varous formats.
+* Interview: a set of interdependent and ordered Forms. When a applied to a participant, a list of CaseReport is associated to an Interview.
 * User: with roles admin (all permissions), manager (CRUD studies), interviewer (collect data), participant (own data access)
 
 ![Amber data model](images/amber-data-model.png)
@@ -59,13 +76,37 @@ For the phase 1 of development the data model will be limited to:
 * Study
   * Population: walk-in participants only, no Participant registration is required
     * Data Collection Event
-* Dataset
 * Form
+* CaseReport
+* Dataset
 * User: with roles admin (all permissions), manager (CRUD studies), interviewer (collect data)
 
 ![Amber data model - phase 1](images/amber-data-model-1.png)
 
+### Sequence Diagrams
+
+#### Amber Collect Initialization
+
+The goal of the initialization phase is to:
+
+* authenticate the user,
+* get up-to-date Studies with their active Forms.
+
+This phase requires a working connexion with the server.
+
+![Amber Collect Initialization Flow](images/AmberCollectInitFlow.png)
+
+#### Amber Collect Data Capture
+
+Once the initialization phase is achieved, collecting data can be done offline (fallback strategy required when an autocomplete field cannot lookup an external service). The data captured are automatically stored locally. Once completed, the data are submitted to the server, with no possibility of update (?). The list of collected CaseRecords can be seen in the Amber Studio application, for data curation.
+
+![Amber Collect Data Capture Flow](images/AmberCollectDataCaptureFlow.png)
+
 ### Technical Features
+
+#### Scalability
+
+The system should be able to support a lot of simultaneous connections: stateless API will allow replicating several server nodes. The database used will be MongoDB.
 
 #### Authentication and Authorization
 
@@ -131,5 +172,4 @@ General note: the `owner` of an entity (study, form) will be user at creation ti
 
 ## Unresolved Issues
 
-*This should highlight any issues that should be addressed in further specifications, and not problems with the specification itself; since any
-specification with problems cannot be approved.*
+* Forms have versions.
